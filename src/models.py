@@ -19,6 +19,14 @@ class Parcel:
     priority: int         # priority / value score (higher means more critical)
     deadline_hours: float # delivery deadline in hours from dispatch (lower means more urgent)
 
+    def __post_init__(self) -> None:
+        if self.weight <= 0:
+            raise ValueError(f"Parcel '{self.id}' weight must be a positive integer (got {self.weight}).")
+        if self.priority < 0:
+            raise ValueError(f"Parcel '{self.id}' priority cannot be negative (got {self.priority}).")
+        if self.deadline_hours < 0:
+            raise ValueError(f"Parcel '{self.id}' deadline_hours cannot be negative (got {self.deadline_hours}).")
+
     def to_dict(self) -> Dict[str, Any]:
         return {
             "id": self.id,

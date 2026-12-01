@@ -39,9 +39,13 @@ Capstone/
 ├── tests/
 │   ├── __init__.py
 │   └── test_planner.py         # 11 automated unit tests verifying algorithm correctness
+├── templates/
+│   └── index.html              # Interactive Web Dashboard UI (HTML/CSS/SVG/JS)
+├── app.py                      # Flask Web Dashboard backend serving all 5 phases
 ├── benchmark.py                # Benchmarking suite & Matplotlib chart generator
 ├── main.py                     # Interactive CLI & Automated Demo runner
 ├── performance_charts.png      # High-resolution runtime comparison charts
+├── Mini_Courier_Planner_Capstone_Report.pdf # Final academic PDF report
 ├── REPORT.md                   # Full academic report meeting Phase 1-5 rubric criteria
 ├── VIVA_PREP.md                # Complete Viva Voce Q&A and code tracing guide
 └── README.md                   # Project documentation
@@ -55,36 +59,43 @@ Ensure Python 3.9+ is installed.
 
 ```bash
 # Clone the repository (or extract the zip file)
-git clone <repo-link>
-cd Capstone
+git clone https://github.com/Parikshit930/Capstone_daa.git
+cd Capstone_daa
 
-# Install required dependencies for charts (only matplotlib is needed)
-pip install matplotlib
+# Install required dependencies for dashboard & charts
+pip install flask matplotlib
 ```
 
 ---
 
 ## 🚦 How to Run
 
-### 1. Automated Demonstration (Recommended for Viva)
+### 1. Interactive Web Dashboard (Recommended for Demonstration)
+Launches a browser-based dashboard displaying all 5 phases, live DP matrix, interactive SVG route graph, live dataset editing, and real-time runtime benchmarks:
+```bash
+python app.py
+```
+Then open **[http://127.0.0.1:5000](http://127.0.0.1:5000)** in your browser.
+
+### 2. Automated CLI Demonstration (Recommended for Terminal Viva)
 Runs the entire pipeline start-to-finish on the small dataset, printing the full Dynamic Programming table, selected parcels, Dijkstra distances, and turn-by-turn route:
 ```bash
 python main.py --demo small
 ```
 *(You can also use `--demo medium` or `--demo large`)*.
 
-### 2. Interactive CLI Menu
+### 3. Interactive CLI Menu
 Launches an interactive menu to test individual phases, switch datasets, or inspect data structures:
 ```bash
 python main.py
 ```
 
-### 3. Run Automated Unit Tests (11/11 Correctness Verification)
+### 4. Run Automated Unit Tests (11/11 Correctness Verification)
 ```bash
 python -m unittest discover tests
 ```
 
-### 4. Run Benchmarks & Generate Runtime Charts
+### 5. Run Benchmarks & Generate Runtime Charts
 Executes tests across input sizes ($N = 10$ to $N = 2000$) and generates `performance_charts.png`:
 ```bash
 python benchmark.py

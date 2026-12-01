@@ -8,7 +8,7 @@ Faculty: Dr. Shweta Agarwal | K.R. Mangalam University
 import sys
 import json
 import argparse
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Tuple
 
 from src.models import Parcel, DeliveryGraph
 from src.sorting import prioritize_parcels, merge_sort, quick_sort
@@ -20,7 +20,7 @@ from benchmark import run_all_benchmarks
 
 def load_dataset(filepath: str) -> Tuple[str, int, DeliveryGraph, List[Parcel]]:
     """Loads dataset from JSON file."""
-    with open(filepath, "r") as f:
+    with open(filepath, "r", encoding="utf-8") as f:
         data = json.load(f)
 
     depot = data.get("depot", "D0")
@@ -29,9 +29,6 @@ def load_dataset(filepath: str) -> Tuple[str, int, DeliveryGraph, List[Parcel]]:
     parcels = [Parcel.from_dict(p) for p in data["parcels"]]
 
     return depot, capacity, graph, parcels
-
-
-from typing import Tuple
 
 
 def print_banner():
@@ -88,8 +85,9 @@ def run_pipeline(dataset_path: str = "data/sample_small.json", verbose: bool = T
         print(knap_res.print_dp_table(max_cols=capacity))
 
     print("\nOptimal Packing Plan for Delivery Trip:")
+    util_pct = (knap_res.total_weight / capacity) * 100 if capacity > 0 else 0.0
     print(f"  • Total Parcels Loaded : {len(knap_res.selected_parcels)} / {len(parcels)}")
-    print(f"  • Total Weight Loaded  : {knap_res.total_weight} kg / {capacity} kg ({(knap_res.total_weight/capacity)*100:.1f}% capacity utilized)")
+    print(f"  • Total Weight Loaded  : {knap_res.total_weight} kg / {capacity} kg ({util_pct:.1f}% capacity utilized)")
     print(f"  • Total Priority Score : {knap_res.max_value} points")
     print("\n  Selected Parcels Details:")
     for p in knap_res.selected_parcels:
@@ -98,8 +96,10 @@ def run_pipeline(dataset_path: str = "data/sample_small.json", verbose: bool = T
     # Greedy comparison for evaluation
     gr_val, gr_wt, _ = greedy_knapsack_heuristic(prioritized, capacity)
     print(f"\n  [Algorithm Insight] DP Optimal Value = {knap_res.max_value} vs Greedy Heuristic Value = {gr_val}")
-    if knap_res.max_value > gr_val:
+    if knap_res.max_value > gr_val and gr_val > 0:
         print(f"  -> DP achieved a {((knap_res.max_value - gr_val)/gr_val)*100:.1f}% higher priority payoff than greedy selection!")
+    elif knap_res.max_value > gr_val and gr_val == 0:
+        print(f"  -> DP found a valid packing of {knap_res.max_value} points while Greedy selected 0!")
 
     # ---------------------------------------------------------
     # PHASE 3: Route Maker & Graph Processing

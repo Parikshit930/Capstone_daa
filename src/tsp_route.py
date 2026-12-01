@@ -148,7 +148,7 @@ def two_opt_optimize(
 
     improved = True
     best_inner = list(inner_stops)
-    best_dist = initial_plan.total_distance
+    best_dist = calculate_tour_distance(stops)
 
     while improved:
         improved = False
@@ -159,7 +159,7 @@ def two_opt_optimize(
                 candidate_tour = [depot] + new_inner + [depot]
                 cand_dist = calculate_tour_distance(candidate_tour)
 
-                if cand_dist < best_dist - 1e-4:
+                if cand_dist < best_dist - 1e-6:
                     best_inner = new_inner
                     best_dist = cand_dist
                     improved = True

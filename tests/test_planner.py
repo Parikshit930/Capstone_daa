@@ -53,6 +53,22 @@ class TestSortingAlgorithms(unittest.TestCase):
         self.assertEqual(merge_sort([42]), [42])
         self.assertEqual(quick_sort([42]), [42])
 
+    def test_quick_sort_many_duplicates_and_reverse(self):
+        arr = [7] * 1500
+        self.assertEqual(quick_sort(arr), arr)
+        nums = [3, 1, 4, 1, 5, 9, 2, 6, 5]
+        self.assertEqual(quick_sort(nums, reverse=True), [9, 6, 5, 5, 4, 3, 2, 1, 1])
+        self.assertEqual(merge_sort(nums, reverse=True), [9, 6, 5, 5, 4, 3, 2, 1, 1])
+
+
+class TestParcelValidation(unittest.TestCase):
+
+    def test_invalid_parcel_weight(self):
+        with self.assertRaises(ValueError):
+            Parcel("BAD", "Test", "C1", weight=0, priority=5, deadline_hours=1.0)
+        with self.assertRaises(ValueError):
+            Parcel("BAD2", "Test", "C1", weight=-2, priority=5, deadline_hours=1.0)
+
 
 class TestKnapsackDP(unittest.TestCase):
 

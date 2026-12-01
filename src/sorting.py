@@ -72,7 +72,7 @@ def _merge(
 
 
 # ---------------------------------------------------------------------------
-# QUICK SORT
+# QUICK SORT (3-Way Partition + Tail-Call Optimization)
 # ---------------------------------------------------------------------------
 def quick_sort(
     arr: List[Any],
@@ -80,10 +80,13 @@ def quick_sort(
     reverse: bool = False
 ) -> List[Any]:
     """
-    Divide-and-Conquer Quick Sort (Median-of-three pivot selection).
+    Divide-and-Conquer Quick Sort using median-of-three pivot selection,
+    3-way partitioning (handles duplicate keys in O(n)), and tail-call
+    iteration on the larger partition (guarantees O(log n) stack depth).
+
     Time Complexity:
       - Best / Average: O(n log n)
-      - Worst: O(n^2) (mitigated by median-of-three pivot selection)
+      - Worst: O(n^2) (mitigated by median-of-three and 3-way split)
     Space Complexity: O(log n) call stack space
     """
     arr_copy = list(arr)
@@ -98,20 +101,25 @@ def _quick_sort_helper(
     key: Callable[[Any], Any],
     reverse: bool
 ) -> None:
-    if low < high:
-        p_index = _partition(arr, low, high, key=key, reverse=reverse)
-        _quick_sort_helper(arr, low, p_index - 1, key=key, reverse=reverse)
-        _quick_sort_helper(arr, p_index + 1, high, key=key, reverse=reverse)
+    while low < high:
+        lt, gt = _partition_3way(arr, low, high, key=key, reverse=reverse)
+        # Recurse on smaller side first, loop on larger side to bound stack depth to O(log n)
+        if (lt - low) < (high - gt):
+            _quick_sort_helper(arr, low, lt - 1, key=key, reverse=reverse)
+            low = gt + 1
+        else:
+            _quick_sort_helper(arr, gt + 1, high, key=key, reverse=reverse)
+            high = lt - 1
 
 
-def _partition(
+def _partition_3way(
     arr: List[Any],
     low: int,
     high: int,
     key: Callable[[Any], Any],
     reverse: bool
-) -> int:
-    # Median-of-three pivot selection to prevent worst-case O(n^2) on sorted inputs
+) -> Tuple[int, int]:
+    """3-way Dutch National Flag partitioning around median-of-three pivot."""
     mid = (low + high) // 2
     candidates = [
         (key(arr[low]), low),
@@ -121,21 +129,26 @@ def _partition(
     candidates.sort(key=lambda item: item[0])
     pivot_idx = candidates[1][1]
 
-    # Swap chosen pivot with high
-    arr[pivot_idx], arr[high] = arr[high], arr[pivot_idx]
+    arr[low], arr[pivot_idx] = arr[pivot_idx], arr[low]
+    pivot_val = key(arr[low])
 
-    pivot_val = key(arr[high])
-    i = low - 1
+    lt = low
+    gt = high
+    i = low + 1
 
-    for j in range(low, high):
-        val_j = key(arr[j])
-        condition = (val_j <= pivot_val) if not reverse else (val_j >= pivot_val)
-        if condition:
+    while i <= gt:
+        val_i = key(arr[i])
+        if (val_i < pivot_val) if not reverse else (val_i > pivot_val):
+            arr[lt], arr[i] = arr[i], arr[lt]
+            lt += 1
             i += 1
-            arr[i], arr[j] = arr[j], arr[i]
+        elif (val_i > pivot_val) if not reverse else (val_i < pivot_val):
+            arr[i], arr[gt] = arr[gt], arr[i]
+            gt -= 1
+        else:
+            i += 1
 
-    arr[i + 1], arr[high] = arr[high], arr[i + 1]
-    return i + 1
+    return lt, gt
 
 
 def prioritize_parcels(
